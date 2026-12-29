@@ -1,0 +1,18 @@
+# Swift Package Manager & Xcode build artifacts
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+
+# Packaged app bundle & compiled sidecar binaries (rebuilt via scripts/sync-engine.sh & scripts/build-app.sh)
+dist/
+
+# Upstream draw-things-community checkout (managed by scripts/sync-engine.sh)
+.engine-src/
+
+# macOS & editor noise
+.DS_Store
+*.swp
+*~
