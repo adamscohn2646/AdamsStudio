@@ -1,18 +1,101 @@
-# Adam's Studio — Native macOS Image Generation Studio
+<div align="center">
 
-A native macOS SwiftUI + AppKit image generation studio built for reproducibility, visual editing, prompt experimentation, and provenance tracking—running 100% locally on Apple Silicon Metal via the open-source [`drawthingsai/draw-things-community`](https://github.com/drawthingsai/draw-things-community) engine (`gRPCServerCLI` + `draw-things-cli` fallback).
+<img src="docs/images/app-logo.png" alt="Adam's Studio Logo" width="128" height="128" />
 
-## Key Features
+# Adam's Studio
 
-- **Reproducible Recipes & Provenance:** Every generated PNG embeds its complete `GenerationRecipe` (pre-resolved `UInt32` seed, model, LoRAs, ControlNets, sampler, shift, reference roles/weights) in PNG metadata, with nested projects, Current Best curation, project splitting/forking, and Craft & Provenance Process Card export.
-- **Visual Edit Studio:** Model-aware editing workflows (`Edit with Box` for VLM/Kontext editors like Qwen Image 2.1, `Lock Outside` with automatic Crop & Stitch for tight masks, and classic `Replace Area` inpainting for mask-channel models), plus Side-by-Side and Split Wipe comparisons.
-- **Batch Matrix & Contact Sheets:** Sweep random seeds, step/CFG/shift/LoRA ranges, samplers, model defaults, or prompt `{{variant}}` tokens and export labeled filmstrip contact sheets.
-- **Layout & Pose Studios:** Spatial layout region designer with vanishing-point perspective compilation (and MOSS-Image JSON bbox layout support) plus interactive pose mannequin / OpenPose hint rendering.
-- **Optional Local VLM Tools:** Image Interrogation, Pre-Build Spec & Post-Build Verification, Layout Polish, and Craft Design Elements analysis via local `mlx-vlm` or any OpenAI-compatible vision server (LM Studio, Ollama, vLLM).
+**A native macOS image generation studio built for reproducibility, surgical local editing, controlled experiments, and verifiable creative provenance.**
+
+*100% local on Apple Silicon Metal — powered by the open-source [`draw-things-community`](https://github.com/drawthingsai/draw-things-community) engine.*
+
+[![macOS 15+](https://img.shields.io/badge/macOS-15%2B%20Sequoia-000000?style=flat-square&logo=apple&logoColor=white)](#requirements)
+[![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-Metal%20Local-6E56CF?style=flat-square&logo=apple&logoColor=white)](#requirements)
+[![Swift 6](https://img.shields.io/badge/Swift-6%20%7C%20SwiftUI%20%2B%20AppKit-F05138?style=flat-square&logo=swift&logoColor=white)](#architecture)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-E5B54F?style=flat-square)](LICENSE)
+
+[Visual Tour](#visual-tour) • [Edit Studio](#visual-edit-studio) • [Batch Matrix](#batch-matrix--contact-sheets) • [Craft Provenance](#craft--provenance-process-cards) • [Quick Start](#quick-start-build-from-source) • [Architecture](#architecture)
+
+</div>
+
+<br />
+
+![Adam's Studio Local Apple Silicon Showcase](docs/images/hero-showcase.jpg)
+
+> *Every image above was generated and iteratively refined 100% locally on Apple Silicon inside Adam's Studio — with its exact model, concrete `UInt32` seed, sampler, LoRAs, and prompt frozen inside the PNG metadata.*
+
+---
+
+## Why Adam's Studio?
+
+Most local diffusion frontends treat generation as disposable slot-machine pulls. **Adam's Studio** is designed like a real macOS art & darkroom workstation for artists who iterate deeply on multi-paragraph prompts, refine details without wrecking the rest of the frame, and want honest records of their work:
+
+| Pillar | What It Solves |
+| :--- | :--- |
+| **Zero-Drift Reproducibility** | Resolves a concrete non-zero `UInt32` seed *before* dispatch and embeds the full immutable `GenerationRecipe` JSON into every PNG. Recreate exact results or diff any two generations side-by-side. |
+| **Model-Aware Surgical Editing** | Respects real model architectures (`Krea 2` T2I vs `Qwen Image 2.1` VLM/Kontext vs mask-channel inpainters), shows every dispatched byte in a live `SENDING:` strip, and automatically zooms tight masks via **Crop & Stitch**. |
+| **Controlled Batch Sweeps** | Compare models side-by-side with each model's own defaults, sweep `Steps` / `CFG` / `Shift` / `LoRA` ranges, or swap `{{variant}}` prompt tokens on a locked seed — then export labeled dark-gallery filmstrips in one click. |
+| **Verifiable Creative Provenance** | Computes honest revision-diff word counts (seed re-rolls add 0 words), active studio hours, GPU compute time, First-to-Final evolution strips, and AI-extracted Design Elements into a shareable **Process Card PNG**. |
+
+---
+
+## Visual Tour
+
+### Visual Edit Studio
+
+Stop guessing what your editor is sending to the model — and stop watching local edits silently drift the rest of your painting.
+
+- **`Lock Outside` (Automatic Crop & Stitch):** Draws a translucent purple mask on your clean unmodified source image, freezes 100% of outside pixels, and automatically zooms tight regions via Crop & Stitch for crisp local detail.
+- **`Edit with Box`:** Draws crisp colored vector outlines (`red box` / `circle`) for VLM/Kontext instruction editing with Qwen Image 2.1.
+- **Zero-Hidden-State `SENDING:` Strip:** Every image, donor reference, and mask going over the wire is displayed explicitly right above the edit command — no accidental leftover canvas references.
+- **Live Side-by-Side & Split Wipe:** Draw on the Before pane on the left while live denoising previews stream into the After pane on the right, then promote any result to the next edit pass in one click.
+
+![Visual Edit Studio — Lock Outside Automatic Crop and Stitch](docs/images/feature-edit-studio.jpg)
+
+---
+
+### Batch Matrix & Contact Sheets
+
+Test hypotheses scientifically instead of eyeballing scattered files in Finder. Every sweep runs with locked seeds and renders into an interactive filmstrip or exportable high-resolution contact sheet PNG.
+
+#### Compare Multiple Local Models on Their Own Defaults
+Benchmark installed checkpoints (`Krea 2 Turbo`, `Krea 2 Raw`, `Qwen Image 2.1 Turbo`, `Qwen Image 2.1`, `MOSS Image SFT`, etc.) on the exact same prompt and seed — each automatically configured with its verified sampler, steps, CFG, shift, and compatible LoRAs:
+
+![Batch Matrix — 5-Model Defaults Comparison Filmstrip](docs/images/feature-batch-matrix-models.jpg)
+
+#### Controlled `{{variant}}` Prompt Token Swaps & Parameter Sweeps
+Hold the seed, model, and composition completely constant while sweeping a single prompt token (`{{artist}}`, lighting, palette, camera) or numeric ranges (`Shift`, `CFG`, `Steps`, `Strength`, `LoRA Weight`, `Samplers`):
+
+![Batch Matrix — Prompt Token Swap Filmstrip](docs/images/feature-batch-matrix-styles.jpg)
+
+---
+
+### Craft & Provenance Process Cards
+
+When a finished piece takes 100+ passes, thousands of authored words, and dozens of masked local edits across multiple sessions, Adam's Studio turns your immutable generation ledger into a verifiable **Creative Provenance & Process Sheet** — exportable as a gallery-grade PNG or Markdown report.
+
+- **Honest Accounting:** Word counts are calculated by word-level revision diffs (base and edit streams diffed separately), so re-rolling seeds or hopping models never inflates effort.
+- **Automatic Evolution Filmstrip:** Traces key milestones from `img00001` through surgical refinement passes to your designated **Current Best**.
+- **AI Design Elements Breakdown:** Optionally uses your local MLX VLM to break down authored words, prompt revisions, and edit passes per character, costume, vehicle, prop, weapon, and set.
+
+![Craft and Provenance Process Card — BubbleGunnerInAction](docs/images/feature-craft-process-card.jpg)
+
+---
+
+## Full Workspace Capabilities
+
+| Workspace Area | Highlights |
+| :--- | :--- |
+| **Nested Projects & Curation** | Multi-level parent/subproject tree with drag-and-drop reparenting, visual **Split / Fork Project** (move or branch from any generation or lineage), **Current Best** designation, one-click **Export Current Best** across subtrees, favorites, star ratings, failure tagging (`JSONL` export), and instant sequential search (`img00042`, seed, notes, prompt). |
+| **Canvas & Prompt Darkroom** | Native AppKit `SafePromptTextView` designed for long-form multi-paragraph prompts, resizable split composer, automatic prompt revision history, concrete seed locking with clipboard paste, **auto-bump seed collision guard** (prevents same-model fixed-point lockup), and live denoising previews over warm-cache local gRPC. |
+| **Compare & Recipe Diff** | Side-by-side and Split Wipe comparison between any Baseline (A) and Candidate (B) with a live structured table highlighting every parameter, LoRA, seed, and prompt difference. |
+| **Layout & Pose Studios** | Aspect-ratio spatial region designer with 1–3 draggable **perspective vanishing points** (plus native MOSS-Image JSON bbox compilation and pinned composite rendering) alongside an articulated 2D **Pose Studio** mannequin & OpenPose reference exporter. |
+| **Optional Local VLM Tools** | **Image Interrogation**, **Pre-Build Visual Spec & Post-Build Verification**, **Layout Prose Polish**, and **Craft Design Elements** analysis via local `mlx-vlm` or any OpenAI-compatible vision server (LM Studio, Ollama, vLLM). Zero VLM required for core generation & editing. |
+
+---
 
 ## Requirements
 
-- **Hardware:** Apple Silicon Mac (M1 / M2 / M3 / M4)
+- **Hardware:** Apple Silicon Mac (`M1` / `M2` / `M3` / `M4`)
 - **OS:** macOS 15.0 (Sequoia) or newer
 - **Build Tools:** Xcode 16+ (Swift 6 toolchain)
 
